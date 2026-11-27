@@ -21,19 +21,19 @@ def main():
         nn.Tanh(),
         nn.Linear(4, 1),
     )
-    loss_fn = nn.BCEWithLogitsLoss()
+    loss_fn = nn.MSELoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=0.05)
 
     model.train()
     for epoch in range(1, 1001):
         optimizer.zero_grad()
-        logits = model(inputs)
-        loss = loss_fn(logits, targets)
+        probabilities = torch.sigmoid(model(inputs))
+        loss = loss_fn(probabilities, targets)
         loss.backward()
         optimizer.step()
 
         if epoch == 1 or epoch % 200 == 0:
-            print(f"Epoch {epoch:4d} | Loss {loss.item():.4f}")
+            print(f"Epoch {epoch:4d} | MSE {loss.item():.6f}")
 
     model.eval()
     with torch.no_grad():
